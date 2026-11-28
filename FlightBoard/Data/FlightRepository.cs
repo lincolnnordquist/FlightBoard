@@ -79,4 +79,41 @@ public class FlightRepository
             Aircraft = reader.IsDBNull(aircraftOrdinal) ? null : reader.GetString(aircraftOrdinal)
         };
     }
+
+    public async Task<int> CreateFlightAsync(Flight flight)
+    {
+        using var connection = new SqlConnection(_connectionString);
+        using var command = new SqlCommand("dbo.InsertFlight", connection)
+        {
+            CommandType = CommandType.StoredProcedure
+        };
+
+        command.Parameters.Add(new SqlParameter("@FlightNumber", SqlDbType.NVarChar, 10) { Value = flight.FlightNumber });
+        command.Parameters.Add(new SqlParameter("@Origin", SqlDbType.NChar, 3) { Value = flight.Origin });
+        command.Parameters.Add(new SqlParameter("@Destination", SqlDbType.NChar, 3) { Value = flight.Destination });
+        command.Parameters.Add(new SqlParameter("@DepartureTime", SqlDbType.DateTime2) { Value = flight.DepartureTime });
+        command.Parameters.Add(new SqlParameter("@Status", SqlDbType.NVarChar, 20) { Value = flight.Status });
+        command.Parameters.Add(new SqlParameter("@Gate", SqlDbType.NVarChar, 5) { Value = (object?)flight.Gate ?? DBNull.Value });
+        command.Parameters.Add(new SqlParameter("@Aircraft", SqlDbType.NVarChar, 30) { Value = (object?)flight.Aircraft ?? DBNull.Value });
+
+        await connection.OpenAsync();
+        var newId = await command.ExecuteScalarAsync();
+        return Convert.ToInt32(newId);
+    }
+
+    public async Task<bool> DeleteFlightAsync(int flightId)
+    {
+        using var connection = new SqlConnection(_connectionString);
+        using var command = new SqlCommand("dbo.DeleteFlight", connection)
+        {
+            CommandType = CommandType.StoredProcedure
+        };
+        command.Parameters.Add(new SqlParameter("@FlightId", SqlDbType.Int) { Value = flightId });
+
+        await connection.OpenAsync();
+        var rowsDeleted = await command.ExecuteScalarAsync();
+        // ExecuteScalarAsync returns the first column of the first row
+        return Convert.ToInt32(rowsDeleted) > 0;
+    }
 }
+

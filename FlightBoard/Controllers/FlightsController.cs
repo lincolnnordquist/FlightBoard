@@ -20,7 +20,7 @@ public class FlightsController : ControllerBase // controllerbase is the base cl
         _flights = flights;
     }
 
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:int}")] // get a single flight by id
     public async Task<ActionResult<Flight>> GetById(int id) //sends either a flight or an http result (like 404 not found)
     {
         var flight = await _flights.GetFlightByIdAsync(id);
@@ -31,5 +31,31 @@ public class FlightsController : ControllerBase // controllerbase is the base cl
         }
 
         return Ok(flight);
+    }
+
+    [HttpPost] // post a single flight
+    public async Task<ActionResult<Flight>> Create(CreateFlightRequest request)
+    {
+        var flight = new Flight
+        {
+            FlightNumber = request.FlightNumber.Trim().ToUpperInvariant(),
+            Origin = request.Origin.Trim().ToUpperInvariant(),
+            Destination = request.Destination.Trim().ToUpperInvariant(),
+            DepartureTime = request.DepartureTime!.Value,
+            Status = request.Status,
+            Gate = string.IsNullOrWhiteSpace(request.Gate) ? null : request.Gate.Trim().ToUpperInvariant(),
+            Aircraft = string.IsNullOrWhiteSpace(request.Aircraft) ? null : request.Aircraft.Trim()
+        };
+
+        flight.FlightId = await _flights.CreateFlightAsync(flight);
+
+        return CreatedAtAction(nameof(GetById), new { id = flight.FlightId }, flight);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var deleted = await _flights.DeleteFlightAsync(id);
+        return deleted ? NoContent() : NotFound();
     }
 }
