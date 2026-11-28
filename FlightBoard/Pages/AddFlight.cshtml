@@ -1,0 +1,55 @@
+﻿@page
+@model AddFlightModel
+@{
+    ViewData["Title"] = "Add Flight";
+}
+
+<h1 class="mb-4">Add Flight</h1>
+
+<div id="formErrors" class="alert alert-danger d-none" role="alert"></div>
+
+<form id="addFlightForm" style="max-width: 600px;">
+    <div class="mb-3">
+        <label for="flightNumber" class="form-label">Flight number</label>
+        <input id="flightNumber" name="flightNumber" class="form-control" maxlength="10" required />
+    </div>
+    <div class="row">
+        <div class="col mb-3">
+            <label for="origin" class="form-label">From (airport code)</label>
+            <input id="origin" name="origin" class="form-control" maxlength="3" required />
+        </div>
+        <div class="col mb-3">
+            <label for="destination" class="form-label">To (airport code)</label>
+            <input id="destination" name="destination" class="form-control" maxlength="3" required />
+        </div>
+    </div>
+    <div class="mb-3">
+        <label for="departureTime" class="form-label">Departure time</label>
+        <input id="departureTime" name="departureTime" type="datetime-local" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label for="status" class="form-label">Status</label>
+        <select id="status" name="status" class="form-select" required>
+            <option>On Time</option>
+            <option>Boarding</option>
+            <option>Delayed</option>
+            <option>Departed</option>
+            <option>Cancelled</option>
+        </select>
+    </div>
+    <div class="row">
+        <div class="col mb-3">
+            <label for="gate" class="form-label">Gate (optional)</label>
+            <input id="gate" name="gate" class="form-control" maxlength="5" />
+        </div>
+        <div class="col mb-3">
+            <label for="aircraft" class="form-label">Aircraft (optional)</label>
+            <input id="aircraft" name="aircraft" class="form-control" maxlength="30" />
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Add flight</button>
+</form>
+
+@section Scripts {
+    <script src="~/js/addFlight.js" asp-append-version="true"></script>
+}

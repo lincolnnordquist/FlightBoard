@@ -53,3 +53,34 @@ BEGIN
     WHERE FlightId = @FlightId;
 END
 GO
+
+CREATE OR ALTER PROCEDURE dbo.InsertFlight
+    @FlightNumber  NVARCHAR(10),
+    @Origin        NCHAR(3),
+    @Destination   NCHAR(3),
+    @DepartureTime DATETIME2,
+    @Status        NVARCHAR(20),
+    @Gate          NVARCHAR(5)  = NULL,
+    @Aircraft      NVARCHAR(30) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.Flights (FlightNumber, Origin, Destination, DepartureTime, Status, Gate, Aircraft)
+    VALUES (@FlightNumber, @Origin, @Destination, @DepartureTime, @Status, @Gate, @Aircraft);
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS FlightId;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.DeleteFlight
+    @FlightId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DELETE FROM dbo.Flights WHERE FlightId = @FlightId;
+
+    SELECT @@ROWCOUNT AS RowsDeleted;
+END
+GO
